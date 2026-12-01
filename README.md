@@ -140,7 +140,8 @@ into a fresh arena.
 ## Verification status of 1.3.0
 
 The code of 1.3.0 was written and checked without an Android build environment; the release
-APK was then built with `build-release.bat` and approved by the project owner on Windows.
+APK was then built from this repository with `build-release.bat` and approved by the project
+owner on Windows.
 
 | Check | Status | Evidence |
 |---|---|---|
@@ -153,11 +154,12 @@ APK was then built with `build-release.bat` and approved by the project owner on
 | Balance of the new games | PARTLY (bots) | Tank Battle: an idle player loses the base after about 35 s (Easy), 28 s (Normal), 23 s (Hard). Tank Arena: a player steered by the bot brain survives about 130 s (Easy), 90 s (Normal), 50 s (Hard). Chomper: the simple test bot dies on level 1, so its balance is not bot-verified. Human play may differ a lot from these bots |
 | Star Guard bullet density on Normal | PASS (bots) | 13.8 enemy bullets on screen on average (1.2.0: 18.6); a dodging test pilot reaches waves 7-10 |
 | Animations look right | PARTLY (off-device) | Frame sequences rendered and inspected for Atoms (arcs, sacrifice, fusion under the plus), Xonix fill, Flood wave, Chomper, Tank Battle, Tank Arena |
-| Release build of 1.3.0 (R8, resource shrinking, signing) | PASS | Built by the owner with `build-release.bat` |
+| Release build of 1.3.0 (R8, resource shrinking, signing) | PASS | Built by the owner with `build-release.bat` from a Git checkout of this repository |
 | The released APK | PASS | Checked after the build: package `com.vislupus.pocketarcade`, versionCode 4, versionName 1.3.0, minSdk 26, targetSdk 35, only permission `VIBRATE`, no native code, APK Signature Scheme v2 with the release certificate in `release-cert.sha256` |
-| APK size | MEASURED | 356,130 bytes (0.34 MiB), see `SIZE_REPORT.md` |
+| APK size | MEASURED | 356,202 bytes (0.34 MiB), see `SIZE_REPORT.md` |
 | Real touch handling, frame rate, insets on a phone | NOT RECORDED | No automated device tests; the owner approved the build for release |
-| The new signing flow of the scripts (`signing` folder, automatic move of older files) | NOT RUN | Written after the 1.3.0 APK was built; reviewed, but not yet run on Windows. Its first run moves the existing key into `signing` and checks it against `release-cert.sha256` before anything is built |
+| The signing flow of the scripts (`signing` folder, automatic move of older files) | PASS | Run by the owner on Windows 11 without any prompt: the key and `keystore.properties` moved into `signing`, the fingerprint moved out of `build-local.bat`, the certificate matched `release-cert.sha256`, apksigner verified the v2 signature, aapt2 confirmed package, versionCode 4 and versionName 1.3.0 |
+| Creating a brand-new key (project without `release-cert.sha256`) | NOT RUN | Only needed for forks; the owner's existing key was moved, not recreated |
 
 ## Known limitations
 
