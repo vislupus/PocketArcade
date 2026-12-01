@@ -1,0 +1,9 @@
+# Normalize text files in the repository; Windows scripts keep CRLF in every checkout.
+* text=auto
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
+gradlew text eol=lf
+*.jar binary
+*.png binary
+*.webp binary
