@@ -61,9 +61,10 @@ Build scripts:
 - `build-release.bat` asks nothing. Release signing now lives in the folder `signing`
   (`release.jks` and `keystore.properties`), which is ignored by Git and easy to back up or move.
   On its first run the script moves the key and passwords of older versions into it and the
-  certificate fingerprint from `build-local.bat` into the committed file `release-cert.sha256`.
+  certificate fingerprint from `build-local.bat` into `signing\release-cert.sha256` and into the
+  committed file `scripts\release-cert.sha256`.
   A brand-new project gets a key with a random password automatically. A key is never replaced:
-  if `release-cert.sha256` exists but no key is found, the script stops.
+  if `scripts\release-cert.sha256` exists but no key is found, the script stops.
 - The APK is named after the version: `dist\PocketArcade-1.3.0.apk` (before: `dist\app-release.apk`).
   `install-release.bat` installs the newest one.
 - `create-keystore.bat` is gone; `build-release.bat` does its job.
@@ -74,7 +75,7 @@ Data and compatibility:
   settings and unfinished games of 1.2.0 are kept.
 - No new permissions.
 - Unit tests: 67 (52 in 1.2.0).
-- Release APK: 356,202 bytes, signed with the release key recorded in `release-cert.sha256`.
+- Release APK: 356,202 bytes, signed with the release key recorded in `scripts\release-cert.sha256`.
 
 Updating an existing project folder: copy the new files over the old folder, delete
 `create-keystore.bat`, and run `build-release.bat`; it moves `release.jks`, `keystore.properties`

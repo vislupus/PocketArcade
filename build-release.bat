@@ -81,7 +81,7 @@ type "%APK%.verify.txt"
 echo ERROR: apksigner could not verify the APK.
 goto :fail
 :wrongcert
-echo ERROR: The release certificate does not match release-cert.sha256.
+echo ERROR: The release certificate does not match scripts\release-cert.sha256.
 echo        This APK could not update an installed copy. Nothing was copied to dist.
 goto :fail
 :noaapt

@@ -3,7 +3,11 @@
 #  - otherwise moves the files of older versions (release.jks and keystore.properties in the
 #    project root, the certificate fingerprint in build-local.bat) into signing\;
 #  - creates a new key with a random password only when this project has never had one
-#    (no key anywhere and no release-cert.sha256).
+#    (no key anywhere and no scripts\release-cert.sha256).
+# The signing folder ends up with everything about signing: release.jks, keystore.properties,
+# a copy of the certificate fingerprint (release-cert.sha256) and a README.txt.
+# scripts\release-cert.sha256 is the same fingerprint kept in Git: it is public, and it stops the
+# script from making a second key when the signing folder is missing.
 # It never overwrites or replaces an existing key and never prints a password.
 # Writes build\release-env.bat with EXPECTED_CERT_SHA256 and APP_VERSION for the caller.
 
@@ -19,11 +23,13 @@ function Get-Env([string]$Name) {
 
 $Root = Split-Path -Parent $PSScriptRoot
 $Alias = 'pocketarcade'
-$PinFile = Join-Path $Root 'release-cert.sha256'
+$PinFile = Join-Path $Root 'scripts\release-cert.sha256'
+$OldPinFile = Join-Path $Root 'release-cert.sha256'
 $EnvFile = Join-Path $Root 'build\release-env.bat'
 $SignDir = Join-Path $Root 'signing'
 if (Get-Env 'POCKETARCADE_SIGNING_DIR') { $SignDir = Get-Env 'POCKETARCADE_SIGNING_DIR' }
 $Props = Join-Path $SignDir 'keystore.properties'
+$SignPinFile = Join-Path $SignDir 'release-cert.sha256'
 $LegacyProps = Join-Path $Root 'keystore.properties'
 $PassVar = 'POCKETARCADE_STOREPASS'
 # Java reads .properties as ISO-8859-1; using the same keeps every byte (and password) as it is.
@@ -107,11 +113,11 @@ function Write-Lines([string]$Path, [string[]]$Lines, [System.Text.Encoding]$Enc
 
 function Write-SigningReadme {
     $readme = Join-Path $SignDir 'README.txt'
-    if (Test-Path -LiteralPath $readme) { return }
     Write-Lines $readme @(
         'Pocket Arcade release signing',
         '',
-        'This folder holds the release key (release.jks) and its passwords (keystore.properties).',
+        'This folder holds the release key (release.jks), its passwords (keystore.properties) and the',
+        'SHA-256 fingerprint of its certificate (release-cert.sha256, not secret).',
         'Every update of the app must be signed with this key, otherwise Android refuses to install',
         'it over the installed app. Keep at least one backup of this whole folder somewhere safe.',
         '',
@@ -129,6 +135,18 @@ function Test-InsideRoot([string]$Path) {
 }
 
 if (-not (Test-Path -LiteralPath $SignDir)) { [void](New-Item -ItemType Directory -Path $SignDir) }
+
+# Version 1.3.0 kept the fingerprint in the project root; it now lives in scripts\.
+if (Test-Path -LiteralPath $OldPinFile) {
+    $oldText = ([System.IO.File]::ReadAllText($OldPinFile)).Trim().ToUpperInvariant()
+    if (-not (Test-Path -LiteralPath $PinFile)) {
+        Move-Item -LiteralPath $OldPinFile -Destination $PinFile
+    } elseif (([System.IO.File]::ReadAllText($PinFile)).Trim().ToUpperInvariant() -eq $oldText) {
+        Remove-Item -LiteralPath $OldPinFile
+    } else {
+        Stop-Setup 'release-cert.sha256 and scripts\release-cert.sha256 hold different fingerprints. Keep the right one in scripts\ and delete the other.'
+    }
+}
 
 # ---- 1. Make sure signing\keystore.properties exists ------------------------------------------
 if (Test-Path -LiteralPath $Props) {
@@ -179,9 +197,9 @@ if (Test-Path -LiteralPath $Props) {
     }
     if (Test-Path -LiteralPath $PinFile) {
         Stop-Setup ('The signing folder is missing. This app already has a release key (its fingerprint is in ' +
-            'release-cert.sha256), so no new key is created: a new key could never update the installed app. ' +
+            'scripts\release-cert.sha256), so no new key is created: a new key could never update the installed app. ' +
             'Copy your signing folder into the project folder and run build-release.bat again. ' +
-            '(Building your own copy with your own key? Delete release-cert.sha256 first.)')
+            '(Building your own copy with your own key? Delete scripts\release-cert.sha256 first.)')
     }
     # First release of this project: create the key with a random password.
     $chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789'
@@ -237,10 +255,10 @@ if (-not $ok) { Stop-Setup 'Could not open the release key. Check the passwords 
 $fingerprint = (Get-FileHash -LiteralPath $der -Algorithm SHA256).Hash.ToUpperInvariant()
 Remove-Item -LiteralPath $der
 
-# ---- 3. The pin: release-cert.sha256 (not secret, kept in Git) ---------------------------------
+# ---- 3. The pin: scripts\release-cert.sha256 (not secret, kept in Git) -------------------------
 if (Test-Path -LiteralPath $PinFile) {
     $pin = ([System.IO.File]::ReadAllText($PinFile)).Trim().ToUpperInvariant()
-    if ($pin -notmatch '^[0-9A-F]{64}$') { Stop-Setup 'release-cert.sha256 must hold exactly 64 hex digits.' }
+    if ($pin -notmatch '^[0-9A-F]{64}$') { Stop-Setup 'scripts\release-cert.sha256 must hold exactly 64 hex digits.' }
     if ($pin -ne $fingerprint) {
         Stop-Setup ("The key in the signing folder is not the key this app is released with.`n" +
             "       Expected certificate: $pin`n       Found:                $fingerprint`n" +
@@ -248,8 +266,17 @@ if (Test-Path -LiteralPath $PinFile) {
     }
 } else {
     Write-Lines $PinFile @($fingerprint)
-    Write-Host 'Saved the certificate fingerprint to release-cert.sha256 (not secret; keep it in Git).'
+    Write-Host 'Saved the certificate fingerprint to scripts\release-cert.sha256 (not secret; keep it in Git).'
 }
+
+# The signing folder keeps its own copy, so it describes itself wherever it is moved.
+$signPin = ''
+if (Test-Path -LiteralPath $SignPinFile) { $signPin = ([System.IO.File]::ReadAllText($SignPinFile)).Trim().ToUpperInvariant() }
+if ($signPin -ne $fingerprint) {
+    if ($signPin) { Write-Host 'NOTE: signing\release-cert.sha256 did not match the key in the folder; it was rewritten.' }
+    Write-Lines $SignPinFile @($fingerprint)
+}
+Write-SigningReadme
 
 # Older versions kept the fingerprint in build-local.bat: check it once more, then drop that line.
 $localBat = Join-Path $Root 'build-local.bat'
@@ -267,7 +294,7 @@ if (Test-Path -LiteralPath $localBat) {
         } else {
             Write-Lines $localBat $keep
         }
-        Write-Host 'The certificate fingerprint now lives in release-cert.sha256 (removed from build-local.bat).'
+        Write-Host 'The certificate fingerprint now lives in scripts\release-cert.sha256 and signing\ (removed from build-local.bat).'
     }
 }
 

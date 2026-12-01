@@ -51,8 +51,9 @@ characters, emblems and drawings are this project's own. All tuning values are i
 1. Install **Android Studio** (it brings the JDK 21 runtime and the Android SDK). In the SDK Manager
    install *Android SDK Platform 35*, *Build-Tools* and *Platform-Tools*, and accept the licenses.
 2. Double-click **`build-release.bat`**. That is all: it asks nothing.
-   - The first time it creates the release key with a random password in the folder **`signing`**
-     and records the certificate fingerprint in `release-cert.sha256`.
+   - The first time it creates the release key with a random password in the folder **`signing`**.
+     The folder then holds everything about signing: `release.jks`, `keystore.properties`, the
+     certificate fingerprint `release-cert.sha256` and a short `README.txt`.
    - Keys and passwords of older versions (`release.jks` and `keystore.properties` in the project
      folder, the fingerprint in `build-local.bat`) are moved into `signing` automatically.
    - The result is `dist\PocketArcade-<version>.apk`, for example `dist\PocketArcade-1.3.0.apk`.
@@ -60,9 +61,10 @@ characters, emblems and drawings are this project's own. All tuning values are i
    Android refuses to install a new version over the old one. The folder is never committed.
 
 To build in another copy of the project or on another PC, copy the `signing` folder next to
-`build-release.bat`. If `release-cert.sha256` is present but the `signing` folder is not, the
-script stops instead of creating a second key, because a second key could never update the
-installed app. (Building your own copy with your own key: delete `release-cert.sha256` once.)
+`build-release.bat`. The same fingerprint is kept in Git as `scripts\release-cert.sha256` (it is
+public). While it is there and the `signing` folder is not, the script stops instead of creating
+a second key, because a second key could never update the installed app. (Building your own copy
+with your own key: delete `scripts\release-cert.sha256` once.)
 
 If your JDK or SDK is not in the default place, copy `build-local.example.bat` to `build-local.bat`
 and set the paths there; the same file can point `POCKETARCADE_SIGNING_DIR` to a `signing` folder
@@ -73,7 +75,7 @@ caches.
 
 | Script | What it does |
 |---|---|
-| `build-release.bat` | Sets up signing (see above), builds the signed, shrunk release, verifies the signature, the certificate against `release-cert.sha256`, the application ID and that no native code slipped in, then copies it to `dist\PocketArcade-<version>.apk` and prints path, bytes and SHA-256. On any failure nothing is copied to `dist`. |
+| `build-release.bat` | Sets up signing (see above), builds the signed, shrunk release, verifies the signature, the certificate against `scripts\release-cert.sha256`, the application ID and that no native code slipped in, then copies it to `dist\PocketArcade-<version>.apk` and prints path, bytes and SHA-256. On any failure nothing is copied to `dist`. |
 | `run-dev.bat` | Builds the debug variant, installs it on the one connected device or emulator and starts it. Uses a separate application ID, so the installed release and its data are not touched. |
 | `test.bat` | `lintDebug` and the unit tests. No device needed. |
 | `install-release.bat` | `adb install -r` of the newest `dist\PocketArcade-*.apk`. Never uninstalls, never clears data. |
@@ -92,8 +94,8 @@ Gradle. No script updates SDKs, accepts licenses, cleans caches or uninstalls ap
 | Identity and version | `app/build.gradle.kts` |
 | Game list and order | `.../games/Games.kt` |
 | Build output | `app\build\outputs\apk\...`; the checked release is `dist\PocketArcade-<version>.apk` |
-| Release key and passwords (never committed) | `signing\` (`release.jks`, `keystore.properties`) |
-| Certificate fingerprint (public, committed) | `release-cert.sha256` |
+| Release key, passwords and fingerprint (never committed) | `signing\` (`release.jks`, `keystore.properties`, `release-cert.sha256`) |
+| Certificate fingerprint (public, committed) | `scripts\release-cert.sha256` |
 | Machine paths (never committed) | `build-local.bat` |
 
 `CONFIG.md` describes every setting, its unit and range.
@@ -155,11 +157,12 @@ owner on Windows.
 | Star Guard bullet density on Normal | PASS (bots) | 13.8 enemy bullets on screen on average (1.2.0: 18.6); a dodging test pilot reaches waves 7-10 |
 | Animations look right | PARTLY (off-device) | Frame sequences rendered and inspected for Atoms (arcs, sacrifice, fusion under the plus), Xonix fill, Flood wave, Chomper, Tank Battle, Tank Arena |
 | Release build of 1.3.0 (R8, resource shrinking, signing) | PASS | Built by the owner with `build-release.bat` from a Git checkout of this repository |
-| The released APK | PASS | Checked after the build: package `com.vislupus.pocketarcade`, versionCode 4, versionName 1.3.0, minSdk 26, targetSdk 35, only permission `VIBRATE`, no native code, APK Signature Scheme v2 with the release certificate in `release-cert.sha256` |
+| The released APK | PASS | Checked after the build: package `com.vislupus.pocketarcade`, versionCode 4, versionName 1.3.0, minSdk 26, targetSdk 35, only permission `VIBRATE`, no native code, APK Signature Scheme v2 with the release certificate in `scripts/release-cert.sha256` |
 | APK size | MEASURED | 356,202 bytes (0.34 MiB), see `SIZE_REPORT.md` |
 | Real touch handling, frame rate, insets on a phone | NOT RECORDED | No automated device tests; the owner approved the build for release |
-| The signing flow of the scripts (`signing` folder, automatic move of older files) | PASS | Run by the owner on Windows 11 without any prompt: the key and `keystore.properties` moved into `signing`, the fingerprint moved out of `build-local.bat`, the certificate matched `release-cert.sha256`, apksigner verified the v2 signature, aapt2 confirmed package, versionCode 4 and versionName 1.3.0 |
-| Creating a brand-new key (project without `release-cert.sha256`) | NOT RUN | Only needed for forks; the owner's existing key was moved, not recreated |
+| The signing flow of the scripts (`signing` folder, automatic move of older files) | PASS | Run by the owner on Windows 11 without any prompt: the key and `keystore.properties` moved into `signing`, the fingerprint moved out of `build-local.bat`, the certificate matched the committed fingerprint, apksigner verified the v2 signature, aapt2 confirmed package, versionCode 4 and versionName 1.3.0 |
+| Fingerprint in `scripts\` plus a copy in `signing\` (moved from the project root after the first run) | NOT RUN | Changed after the owner's run; the script moves the root file of the first run by itself |
+| Creating a brand-new key (project without `scripts\release-cert.sha256`) | NOT RUN | Only needed for forks; the owner's existing key was moved, not recreated |
 
 ## Known limitations
 
