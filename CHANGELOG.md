@@ -74,7 +74,7 @@ Data and compatibility:
   settings and unfinished games of 1.2.0 are kept.
 - No new permissions.
 - Unit tests: 67 (52 in 1.2.0).
-- Release APK: 356,130 bytes, signed with the release key recorded in `release-cert.sha256`.
+- Release APK: 356,202 bytes, signed with the release key recorded in `release-cert.sha256`.
 
 Updating an existing project folder: copy the new files over the old folder, delete
 `create-keystore.bat`, and run `build-release.bat`; it moves `release.jks`, `keystore.properties`

@@ -1,16 +1,17 @@
 # Size report
 
-## 1.3.0 (versionCode 4): 356,130 bytes
+## 1.3.0 (versionCode 4): 356,202 bytes
 
-Measured on the release APK built by the owner with `build-release.bat` (published as
-`PocketArcade-1.3.0.apk`).
+Measured on the published release APK, built by the owner with `build-release.bat` from a Git
+checkout of this repository.
 
 | Field | Value |
 |---|---|
-| Artifact | `dist\PocketArcade-1.3.0.apk` (built as `app-release.apk`) |
-| Exact size | 356,130 bytes = 0.340 MiB (bytes / 1,048,576) |
-| SHA-256 | `d32a4e09da9e7a12e2d27ddc9db87011ab5bef2fb18086ff84a4ce0f5c4811e0` |
+| Artifact | `dist\PocketArcade-1.3.0.apk` |
+| Exact size | 356,202 bytes = 0.340 MiB (bytes / 1,048,576) |
+| SHA-256 | `1080e79a83e617d1685cfca0e40f8b30d3dd96787ccd034706f9738b2c9bb83e` |
 | Content | `classes.dex` 403,000 bytes uncompressed, `resources.arsc` 117,648 bytes, `AndroidManifest.xml`, six small XML resources, build metadata; no native code |
+| Note | An earlier 1.3.0 build made outside a Git checkout was 356,130 bytes. The 72 extra bytes are the commit ID that the Android Gradle Plugin records in `META-INF/version-control-info.textproto` when it builds from Git; the app itself is the same |
 | Signing | APK Signature Scheme v2, certificate SHA-256 `2B063DA4892F50F44466326267BE8B74908173475481CDC40D4E4D55D58C6270` |
 | Device / ABI | Redmi Note 8 Pro; the APK contains no native code, so it is ABI-neutral |
 | Build settings | release, R8 full mode, resource shrinking, languages `en` + `bg` |
@@ -39,7 +40,7 @@ Earlier versions (1.0.0 to 1.2.0) were not measured. Source size for orientation
 
 ### Budget
 
-Baseline: 356,130 bytes (1.3.0). Budget: 445,000 bytes (baseline + 25 %). Investigate any release
+Baseline: 356,202 bytes (1.3.0). Budget: 445,000 bytes (baseline + 25 %). Investigate any release
 that grows by more than 10 % without a new feature. Use Android Studio -> Build -> Analyze APK to
 see the split between `classes.dex` and `resources.arsc`.
 
