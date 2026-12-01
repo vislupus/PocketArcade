@@ -169,7 +169,8 @@ versions. `gradle/wrapper/gradle-wrapper.properties`: Gradle version.
 |---|---|
 | `signing\release.jks` | Release key, created by `build-release.bat` on the first release |
 | `signing\keystore.properties` | Key location (relative to `signing`), alias and passwords (template: `keystore.properties.example`) |
+| `signing\release-cert.sha256` | Copy of the certificate fingerprint, so the folder describes itself |
 | `build-local.bat` | `JAVA_HOME`, `ANDROID_HOME`, `APK_SIGNER`, `ANDROID_SERIAL`, `POCKETARCADE_SIGNING_DIR` (template: `build-local.example.bat`) |
 
-Committed on purpose: `release-cert.sha256`, the SHA-256 of the release certificate. It is public
+Committed on purpose: `scripts\release-cert.sha256`, the SHA-256 of the release certificate. It is public
 (anyone can read it from the APK) and makes `build-release.bat` refuse to create a second key.
