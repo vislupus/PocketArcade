@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Only what the system needs before the first frame. All in-app colors live in ui/theme/Palette.kt. -->
+<resources>
+    <color name="window_bg">#FFF1F4FA</color>
+    <color name="ic_launcher_bg">#FF0F1828</color>
+</resources>
